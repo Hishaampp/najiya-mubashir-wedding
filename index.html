@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding wishes card</title>
+<meta name="claude:search" content="An animated wedding greeting in Malayalam. Three cars drive along a narrow forest road lined with coconut palms, everyone's phone signal drops to nothing, the cars shake with laughter, and they reach the bride's home before an English wedding card with the couple's photo appears with falling petals. Viewers can replay it, shower petals and add the couple's names. Like an animated e-card or short story video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@500;700;800&family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--card:light-dark(#fffdf8,#21100f);--ink:light-dark(#3a0d16,#fbeee0);--soft:light-dark(#6b3a43,#d9bfae);--gold:#e3a72f;--crim:light-dark(#9c1830,#f06a7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#14301e;color:#fff8ea;font:17px/1.5 "Noto Sans Malayalam",system-ui,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0;display:grid;place-items:center}
+#scene{width:100%;height:100%;display:block}
+header{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+header h2{margin:0;font-size:clamp(18px,4.4vw,24px);font-weight:800;color:#ffd77a;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.cap{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;width:min(92vw,720px);text-align:center}
+#cap{display:inline-block;margin:0;padding:12px 22px;border-radius:18px;background:rgba(12,28,18,.82);font-size:clamp(18px,4.6vw,26px);font-weight:700;line-height:1.35;opacity:0;transform:translateY(10px)}
+#cap.in{opacity:1;transform:none;transition:.6s}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);transition:.4s}
+.dots i.on{background:#ffd77a}
+button{font:700 16px/1.1 "Noto Sans Malayalam",system-ui,sans-serif;min-height:44px;padding:4px 18px;border-radius:99px;border:2px solid var(--gold);background:rgba(12,28,18,.6);color:#fff8ea;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* scene motion */
+@keyframes scroll{to{transform:translateX(-800px)}}
+@keyframes dash{to{transform:translateX(-80px)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes laugh{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-2px,-4px) rotate(-1.5deg)}75%{transform:translate(2px,-2px) rotate(1.5deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.1)}}
+.far{animation:scroll 40s linear infinite}
+.dense{animation:scroll 18s linear infinite;opacity:0;transition:opacity 2.5s}
+.near{animation:scroll 6s linear infinite}
+.tall{display:none;animation:scroll 28s linear infinite}html.port .tall{display:inline}
+.dashes{animation:dash .45s linear infinite}
+.bob{animation:bob .5s ease-in-out infinite}
+.car:nth-child(2) .bob{animation-delay:-.2s}.car:nth-child(3) .bob{animation-delay:-.35s}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .4s linear infinite}
+.stop .far,.stop .dense,.stop .near,.stop .dashes,.stop .wheel,.stop .bob{animation-play-state:paused}
+.shade{opacity:0;transition:opacity 3s}
+.s2 .dense{opacity:1}.s2 .shade{opacity:.35}.s3 .shade{opacity:.5}.s5 .shade{opacity:.15}
+.bub{opacity:0;transition:opacity .4s;transform-box:fill-box;transform-origin:center bottom}
+.s2 .q{opacity:1;animation:pop .5s}.s3 .q{opacity:0}
+.s4 .ha{opacity:1;animation:pop .5s}.s5 .ha{opacity:0}
+.s4 .bob{animation:laugh .32s ease-in-out infinite}.s5 .bob{animation:bob .5s ease-in-out infinite}
+.bar{transition:opacity .5s}
+.s3 .b4{opacity:.15;transition-delay:.3s}.s3 .b3{opacity:.15;transition-delay:1.5s}.s3 .b2{opacity:.15;transition-delay:2.7s}.s4 .b1{opacity:.15}
+.nosig{opacity:0;transition:opacity .4s}.s4 .nosig{opacity:1}.s5 .hud{opacity:0;transition:opacity 1s}
+.house{transform:translateX(520px);transition:transform 3.6s cubic-bezier(.2,.7,.3,1)}
+.s5 .house{transform:none}
+
+/* final card */
+.final{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:rgba(8,20,13,.72);opacity:0;pointer-events:none;transition:opacity 1s}
+.s7 .final{opacity:1;pointer-events:auto}
+.card{--c:light-dark(#fbfaf4,#13221a);--t:light-dark(#1f2d24,#eef3ea);--g:light-dark(#2f6b4a,#8fd1a8);--m:light-dark(#5d6b61,#b5c4b8);width:min(100%,420px);max-height:calc(100dvh - 28px);overflow:auto;background:var(--c);color:var(--t);border-radius:22px;padding:14px;box-shadow:0 30px 70px rgba(0,0,0,.55);transform:translateY(30px) scale(.95);transition:transform 1s .2s;font-family:"Cormorant Garamond",Georgia,serif}
+.s7 .card{transform:none}
+.ph{margin:0;border-radius:999px 999px 16px 16px;overflow:hidden;border:2px solid var(--gold);padding:5px;aspect-ratio:4/4.4}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 78%;border-radius:999px 999px 12px 12px;display:block}
+.txt{padding:18px 10px 8px;text-align:center}
+.pre{margin:0;font-size:19px;font-weight:600;color:var(--m)}
+h1{font:400 clamp(44px,12vw,60px)/1 "Great Vibes",cursive;color:var(--g);margin:6px 0 0}
+h1 .amp{color:var(--gold);font-size:.6em;padding:0 .15em}
+.orn{width:150px;display:block;margin:0 auto 6px;color:var(--gold)}
+.orn path{stroke-dasharray:120;stroke-dashoffset:120}
+.s7 .orn path{animation:draw 2.2s ease-out .7s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{opacity:0}
+.s7 .rv{animation:rise 1s ease-out var(--d) forwards}
+.ph img{transform:scale(1.15);transition:transform 7s cubic-bezier(.2,.6,.2,1)}
+.s7 .ph img{transform:scale(1)}
+@keyframes glow{50%{box-shadow:0 0 22px 3px rgba(227,167,47,.5)}}
+.s7 .ph{animation:rise 1s ease-out .2s forwards,glow 4s ease-in-out 1.5s infinite}
+.date{margin:6px 0 0;font-size:18px;font-weight:700;color:var(--gold)}
+.story{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:light-dark(#eef4ec,#1c3326);text-align:start;font-size:17px;line-height:1.4;display:flex;gap:12px;align-items:center}
+.story svg{flex:none;width:40px;color:var(--g)}
+.story p{margin:0}.story b{color:var(--g)}
+.msg{margin:14px auto 0;max-width:32ch;font-size:19px;line-height:1.45}
+.msg b{color:var(--g)}
+.from{margin:14px 0 0;font-size:17px;color:var(--m)}
+.from b{display:block;font:400 32px/1.1 "Great Vibes",cursive;color:var(--g)}
+.note{margin:10px 0 0;font-size:14px;color:var(--m)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.card button{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;background:transparent;color:var(--t);border-color:var(--gold)}
+.card button.main{background:var(--g);border-color:var(--g);color:var(--c)}
+@media(min-width:820px) and (min-height:560px){.card{width:min(100%,900px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center;padding:18px}.ph{aspect-ratio:4/5}.txt{padding:10px 18px 10px 0}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+dialog{border:0;border-radius:16px;background:#fbfaf4;color:#1f2d24;width:min(92vw,400px);padding:24px;font-family:"Cormorant Garamond",Georgia,serif}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 6px;font-size:26px;line-height:1.2}
+label{display:block;font-weight:700;margin-top:12px;font-size:17px}
+input{width:100%;font:16px/1.3 system-ui,sans-serif;padding:11px 12px;border-radius:10px;border:1.5px solid #9aa79d;background:#fff;color:#1f2d24;margin-top:4px}
+dialog button{font-family:inherit;font-size:17px;background:transparent;color:#1f2d24}dialog button.main{background:#2f6b4a;border-color:#2f6b4a;color:#fff}
+.link{margin-top:16px;font-size:16px}
+code{display:block;margin-top:6px;padding:10px;border-radius:8px;background:rgba(201,162,74,.18);font-size:14px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1}.orn path{stroke-dashoffset:0}.ph img{transform:none}}
+</style>
+</head>
+<body>
+<header><h2>ഒരു പെണ്ണുകാണൽ കഥ</h2><button id="skip">കാർഡ് കാണാം</button></header>
+
+<div class="stage">
+<svg id="scene" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Three cars driving on a forest road">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-900" x2="0" y2="330"><stop offset="0" stop-color="#9fd6ec"/><stop offset="1" stop-color="#8fcaa4"/></linearGradient>
+    <clipPath id="clip"><rect y="-2000" width="800" height="4000"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect y="-2000" width="800" height="2330" fill="url(#sky)"/>
+    <path d="M0 230 Q120 170 240 215 T480 200 T800 210 V330 H0Z" fill="#7db58a"/>
+    <g class="far" id="far"></g>
+    <g class="tall" id="tall"></g>
+    <g class="house">
+      <path d="M588 318 Q596 250 600 200" stroke="#6b4a2e" stroke-width="5" fill="none"/>
+      <g stroke="#2f7a3d" stroke-width="6" fill="none" stroke-linecap="round"><path d="M600 200 q-18 -6 -34 8"/><path d="M600 200 q-10 -16 -28 -14"/><path d="M600 200 q4 -18 22 -20"/><path d="M600 200 q18 -6 32 8"/><path d="M600 200 q-4 14 -18 26"/><path d="M600 200 q8 12 22 22"/></g>
+      <rect x="620" y="246" width="150" height="72" fill="#f3ead8"/>
+      <path d="M602 250 L652 196 L738 196 L790 250 Z" fill="#b5532d"/>
+      <path d="M652 196 L738 196" stroke="#7d3519" stroke-width="4"/>
+      <rect x="684" y="272" width="24" height="46" fill="#6b3d1f"/>
+      <rect x="638" y="264" width="28" height="22" fill="#7a4a2a"/><rect x="726" y="264" width="28" height="22" fill="#7a4a2a"/>
+      <path d="M652 264v22M740 264v22" stroke="#f3ead8" stroke-width="2"/>
+      <rect x="676" y="316" width="40" height="5" fill="#cfc2a8"/>
+      <circle cx="696" cy="230" r="9" fill="#ffd43b"/>
+    </g>
+    <g class="dense" id="dense"></g>
+    <rect class="shade" y="-2000" width="800" height="2330" fill="#0b2614"/>
+    <rect y="300" width="800" height="26" fill="#3f7d43"/>
+    <rect y="322" width="800" height="128" fill="#55595e"/>
+    <rect y="322" width="800" height="4" fill="#d9d4c3"/>
+    <g class="dashes" id="dashes"></g>
+    <g id="convoy"></g>
+    <rect y="446" width="800" height="1500" fill="#1f4d2c"/><rect y="444" width="800" height="4" fill="#d9d4c3"/>
+    <g class="near" id="near"></g>
+    <g class="hud" id="hud" transform="translate(694 18)">
+      <rect x="-8" y="-6" width="104" height="70" rx="14" fill="rgba(12,28,18,.75)"/>
+      <rect class="bar b1" x="10" y="40" width="12" height="12" rx="2" fill="#ffd77a"/>
+      <rect class="bar b2" x="28" y="30" width="12" height="22" rx="2" fill="#ffd77a"/>
+      <rect class="bar b3" x="46" y="20" width="12" height="32" rx="2" fill="#ffd77a"/>
+      <rect class="bar b4" x="64" y="8" width="12" height="44" rx="2" fill="#ffd77a"/>
+      <g class="nosig"><path d="M14 8 L74 52 M74 8 L14 52" stroke="#ff6b6b" stroke-width="6" stroke-linecap="round"/><text x="44" y="84" text-anchor="middle" font-family="Noto Sans Malayalam" font-weight="800" font-size="17" fill="#ff8787">റേഞ്ചില്ല!</text></g>
+    </g>
+  </g>
+</svg>
+</div>
+
+<div class="cap"><p id="cap"></p><div class="dots" id="dots"></div></div>
+
+<div class="final">
+  <main class="card" lang="en">
+    <figure class="ph rv" style="--d:.2s"><img src="photo.jpg" alt="The couple sitting together on a picnic blanket in a park, with a cake and a mountain behind them"></figure>
+    <div class="txt">
+      <svg class="orn" viewBox="0 0 160 30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 15h50"/><path d="M106 15h50"/><path d="M80 3c7 5 7 19 0 24c-7-5-7-19 0-24z"/><path d="M80 15c9-9 20-9 21 0c-11 5-18 4-21 0z"/><path d="M80 15c-9-9-20-9-21 0c11 5 18 4 21 0z"/></svg>
+      <p class="pre rv" style="--d:1s">Happy wedding day</p>
+      <h1 class="rv" style="--d:1.4s"><span id="n1">Najiya</span><span class="amp">&amp;</span><span id="n2">Mubashir</span></h1>
+      <p class="date rv" style="--d:2s">Sunday, 13 December 2026</p>
+      <p class="msg rv" style="--d:2.5s">Wishing you both a lifetime of love, laughter and togetherness. May every day of your new journey be filled with happiness and blessings.</p>
+      <p class="from rv" style="--d:3s">With love,<b id="from">your family</b></p>
+      <div class="row rv" style="--d:3.5s">
+        <button class="main" id="shower">Shower petals</button>
+        <button id="replay">Watch again</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<canvas id="cv"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* ---------- build the scene ---------- */
+let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const round=(x,b,h,c)=>`<rect x="${x-h*.04}" y="${b-h*.5}" width="${h*.08}" height="${h*.5}" fill="#5a3b24"/><circle cx="${x}" cy="${b-h*.72}" r="${h*.28}" fill="${c}"/><circle cx="${x-h*.2}" cy="${b-h*.55}" r="${h*.21}" fill="${c}"/><circle cx="${x+h*.2}" cy="${b-h*.55}" r="${h*.21}" fill="${c}"/>`;
+const palm=(x,b,h,c)=>{const tx=x+h*.1,ty=b-h;let f='';for(const [dx,dy] of [[-.4,.14],[-.28,-.06],[0,-.14],[.28,-.06],[.4,.14],[.16,.22],[-.16,.22]])f+=`<path d="M${tx} ${ty} q${dx*h*.5} ${-h*.14} ${dx*h} ${dy*h}" stroke="${c}" stroke-width="${h*.045}" fill="none" stroke-linecap="round"/>`;return `<path d="M${x} ${b} Q${x+h*.14} ${b-h*.5} ${tx} ${ty}" stroke="#6b4a2e" stroke-width="${h*.045}" fill="none"/>`+f};
+const bush=(x,b,h,c)=>`<circle cx="${x}" cy="${b-h*.4}" r="${h*.5}" fill="${c}"/><circle cx="${x+h*.5}" cy="${b-h*.25}" r="${h*.4}" fill="${c}"/><circle cx="${x-h*.5}" cy="${b-h*.2}" r="${h*.38}" fill="${c}"/>`;
+function layer(b,min,max,c,step,kinds){let s='';for(let x=10;x<800;x+=step*(.7+R()*.6)){const h=min+R()*(max-min);s+=kinds[Math.floor(R()*kinds.length)](x,b,h,c)}return s+`<g transform="translate(800 0)">${s}</g>`}
+$('far').innerHTML=layer(304,70,120,'#4f8a5b',46,[round,round,palm]);
+$('dense').innerHTML=layer(322,150,230,'#245c34',34,[round,palm,round]);
+$('tall').innerHTML=layer(318,420,760,'#3a7a4a',70,[round,palm,palm]);
+$('near').innerHTML=layer(478,40,70,'#163d22',58,[bush]);
+let d='';for(let x=0;x<880;x+=80)d+=`<rect x="${x}" y="428" width="44" height="6" rx="3" fill="#e9e2c8"/>`;$('dashes').innerHTML=d;
+
+const car=(x,col,trim,label)=>`<g class="car" transform="translate(${x} 336)"><g class="bob">
+<path d="M8 42 Q10 28 30 25 L52 23 L74 7 Q80 3 92 3 L124 3 Q134 3 142 13 L156 25 Q168 27 168 42 L168 54 Q168 58 164 58 L12 58 Q8 58 8 54Z" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>
+<path d="M60 25 L80 10 L104 10 L104 25Z" fill="#bfe0f0"/><path d="M110 10 L126 10 Q132 10 136 15 L146 25 L110 25Z" fill="#bfe0f0"/>
+<rect x="8" y="40" width="160" height="4" fill="${trim}"/><rect x="158" y="32" width="10" height="7" rx="2" fill="#fff3bf"/><rect x="8" y="33" width="7" height="6" rx="2" fill="#e03131"/>
+<g class="wheel"><circle cx="44" cy="58" r="14" fill="#212529"/><circle cx="44" cy="58" r="6" fill="#adb5bd"/><path d="M44 46v24M32 58h24" stroke="#495057" stroke-width="2"/></g>
+<g class="wheel"><circle cx="134" cy="58" r="14" fill="#212529"/><circle cx="134" cy="58" r="6" fill="#adb5bd"/><path d="M134 46v24M122 58h24" stroke="#495057" stroke-width="2"/></g>
+</g>
+${label}
+<g class="bub ha" transform="translate(24 -78)"><rect width="126" height="44" rx="22" fill="#fff"/><path d="M48 43 l8 14 l10 -14z" fill="#fff"/><text x="63" y="23" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans Malayalam" font-weight="800" font-size="20" fill="#c92a2a">ഹഹഹ!</text></g>
+</g>`;
+const q=`<g class="bub q" transform="translate(-14 -78)"><rect width="196" height="44" rx="22" fill="#fff"/><path d="M90 43 l8 14 l10 -14z" fill="#fff"/><text x="98" y="23" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans Malayalam" font-weight="800" font-size="18" fill="#1b4332">ഇതേതു വഴിയാ?</text></g>`;
+$('convoy').innerHTML=car(30,'#f1f3f5','#ced4da','')+car(300,'#c92a2a','#8f1d1d','')+car(570,'#4c6ef5','#364fc7',q);
+
+/* ---------- fit the scene to any screen ---------- */
+const svg=$('scene');
+function fit(){
+  const w=innerWidth,h=innerHeight,a=w/h;
+  let vw=a<1?730:800,x0=a<1?20:0,vh,y0;
+  if(a<800/450){vh=vw/a;y0=-(vh-450)*.75}else{vh=800/a;y0=(450-vh)*.4}
+  svg.setAttribute('viewBox',`${x0} ${y0} ${vw} ${vh}`);
+  const k=vw/w,z=a<1?1.6:1;document.documentElement.classList.toggle('port',a<1);
+  $('hud').setAttribute('transform',`translate(${x0+vw-(106+12*k)*z} ${y0+74*k}) scale(${z})`);
+}
+fit();addEventListener('resize',fit);
+
+/* ---------- story timeline ---------- */
+const S=[
+ [0,'പെണ്ണുകാണാൻ പോയ ആ ദിവസം... മൂന്ന് കാറുകളിലായി ഞങ്ങളെല്ലാവരും പുറപ്പെട്ടു.'],
+ [4800,'റോഡ് ചെറുതായി, കാട് വലുതായി... ഇതെങ്ങോട്ടാ ഈ പോക്ക്?'],
+ [9600,'ഓരോരുത്തരുടെയും ഫോണിൽ റേഞ്ച് പോയിത്തുടങ്ങി...'],
+ [14000,'മൂന്ന് കാറിലും ആർക്കും റേഞ്ചില്ല! പിന്നെ ചിരിയോടു ചിരി.'],
+ [18800,'അവസാനം... ഞങ്ങൾ പെണ്ണിന്റെ വീട്ടിലെത്തി!'],
+ [23500,'നാളെ, ഡിസംബർ 13-ന്, അവർ വിവാഹിതരാകുന്നു!'],
+ [29000,'']
+];
+$('dots').innerHTML=S.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children],capEl=$('cap');
+let timers=[];
+function go(i){
+  document.body.className=S.slice(0,i+1).map((_,k)=>'s'+(k+1)).join(' ');
+  dots.forEach((el,k)=>el.classList.toggle('on',k<=i));
+  capEl.classList.remove('in');
+  if(S[i][1]){capEl.textContent=S[i][1];requestAnimationFrame(()=>requestAnimationFrame(()=>capEl.classList.add('in')))}
+  if(i===4)timers.push(setTimeout(()=>document.body.classList.add('stop'),3200));
+  if(i===5)burst(40);
+  if(i===6){document.body.classList.add('stop');$('skip').hidden=true;burst(90);ambient(Math.min(40,Math.round(W/25)))}
+}
+function play(){timers.forEach(clearTimeout);timers=[];ps=ps.filter(p=>!p.amb);$('skip').hidden=false;S.forEach((s,i)=>timers.push(setTimeout(()=>go(i),s[0])))}
+$('skip').addEventListener('click',()=>{timers.forEach(clearTimeout);timers=[];go(6)});
+$('replay').addEventListener('click',play);
+
+/* ---------- petals ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cols=['#f2a516','#e8590c','#e64980','#ffd43b','#fff5f5'];
+let ps=[],W=0,H=0,running=false;
+function size(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)}
+const ro=new ResizeObserver(size);ro.observe(cv);
+function burst(n){
+  if(still)return;
+  for(let i=0;i<n;i++)ps.push({x:W/2+(Math.random()-.5)*W*.6,y:H*.4,vx:(Math.random()-.5)*7,vy:-Math.random()*7-1,r:Math.random()*6+5,a:Math.random()*6,va:(Math.random()-.5)*.1,c:cols[i%cols.length]});
+  if(!running){running=true;requestAnimationFrame(tick)}
+}
+function tick(){
+  cx.clearRect(0,0,W,H);
+  for(const p of ps){p.vy=Math.min(p.vy+.05,p.amb?.9:2);p.vx*=.99;p.x+=p.vx+Math.sin(p.a)*.5;p.y+=p.vy;p.a+=p.va;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.beginPath();cx.ellipse(0,0,p.r,p.r*.55,0,0,Math.PI*2);cx.fill();cx.restore()}
+  for(const p of ps)if(p.amb&&p.y>H+30){p.y=-20;p.x=Math.random()*W;p.vy=.4}
+  ps=ps.filter(p=>p.amb||p.y<H+30);
+  if(ps.length)requestAnimationFrame(tick);else{running=false;cx.clearRect(0,0,W,H)}
+}
+function ambient(n){if(still||ps.some(p=>p.amb))return;for(let i=0;i<n;i++)ps.push({amb:1,x:Math.random()*W,y:-Math.random()*H,vx:0,vy:.5,r:Math.random()*5+4,a:Math.random()*6,va:(Math.random()-.5)*.05,c:cols[i%cols.length]});if(!running){running=true;requestAnimationFrame(tick)}}
+$('shower').addEventListener('click',()=>burst(80));
+
+play();
+}
+</script>
+</body>
+</html>
